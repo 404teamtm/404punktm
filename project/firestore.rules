@@ -1,0 +1,37 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Public read access so the leaderboard, dashboard, and explorer work
+    // for anyone browsing the site — including users who haven't connected
+    // a wallet yet.
+    match /users/{walletAddress} {
+      allow read: if true;
+      // Writes only happen server-side via the Firebase Admin SDK
+      // (see /app/api/burn/route.ts), which bypasses these rules entirely.
+      // Client writes are blocked so nobody can award themselves points.
+      allow write: if false;
+    }
+
+    match /leaderboard/{walletAddress} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /burn-logs/{logId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /nft-metadata/{tokenId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /staking/{recordId} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}
